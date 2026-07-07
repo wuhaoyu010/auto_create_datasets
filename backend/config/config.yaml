@@ -1,0 +1,72 @@
+backend:
+  type: "local"  # 或 "remote"
+
+  local:
+    gpu_ids: [0, 1]
+    max_memory_per_gpu: 0.8
+    model_cache_dir: "/data/models"
+
+  remote:
+    endpoints:
+      sam2: "http://10.0.0.5:8001/segment"
+      anydoor: "http://10.0.0.6:8002/insert"
+      flux: "https://api.replicate.com/v1/predictions"
+      lama: "http://10.0.0.7:8003/repair"
+      qwen3vl: "http://10.0.0.8:8004/review"
+    auth:
+      replicate: {"token": "..."}
+      internal: {"api_key": "..."}
+
+models:
+  sam2:
+    version: "v1.0"
+    source: "minio://models/sam2_v1.0/"
+    local_path: "/data/models/sam2/"
+
+  anydoor:
+    version: "v1.0"
+    source: "minio://models/anydoor_v1.0/"
+    local_path: "/data/models/anydoor/"
+
+  flux:
+    version: "v1.0"
+    source: "minio://models/flux_v1.0/"
+    local_path: "/data/models/flux/"
+
+  lama:
+    version: "v1.0"
+    source: "minio://models/lama_v1.0/"
+    local_path: "/data/models/lama/"
+
+  qwen3vl:
+    version: "v1.0"
+    source: "minio://models/qwen3vl_v1.0/"
+    local_path: "/data/models/qwen3vl/"
+
+grayscale:
+  smoking:
+    v2_percentage: 0
+    fallback_to_v1: true
+
+storage:
+  minio:
+    endpoint: "minio:9000"
+    access_key: "minioadmin"
+    secret_key: "minioadmin"
+    buckets:
+      datasets: "datasets"
+      assets: "assets"
+      backgrounds: "backgrounds"
+      results: "results"
+      contexts: "contexts"
+      models: "models"
+
+database:
+  url: "postgresql://user:pass@postgres:5432/synthesis_db"
+
+redis:
+  url: "redis://redis:6379/0"
+
+retry:
+  max_attempts: 2
+  backoff: [10, 30]  # 秒
