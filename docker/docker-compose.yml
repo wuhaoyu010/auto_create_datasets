@@ -1,0 +1,74 @@
+version: "3.8"
+
+services:
+  api:
+    build: ./backend
+    ports: ["8000:8000"]
+    environment:
+      - DATABASE_URL=postgresql://user:pass@postgres:5432/synthesis_db
+      - REDIS_URL=redis://redis:6379/0
+      - MINIO_ENDPOINT=minio:9000
+      - MINIO_ACCESS_KEY=minioadmin
+      - MINIO_SECRET_KEY=minioadmin
+      - BACKEND_TYPE=local
+      - GPU_IDS=[0,1]
+    volumes:
+      - ./backend:/app
+      - ./models:/data/models
+    depends_on: [postgres, redis, minio]
+
+  worker:
+    build: ./backend
+    command: celery -A worker.celery_app worker --loglevel=info
+    environment:
+      - DATABASE_URL=postgresql://user:pass@postgres:5432/synthesis_db
+      - REDIS_URL=redis://redis:6379/0
+      - MINIO_ENDPOINT=minio:9000
+      - BACKEND_TYPE=local
+      - GPU_IDS=[0,1]
+    volumes:
+      - ./backend:/app
+      - ./models:/data/models
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 2
+              capabilities: [gpu]
+    depends_on: [postgres, redis, minio]
+
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+    volumes: ["redis_data:/data"]
+
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      - POSTGRES_USER=user
+      - POSTGRES_PASSWORD=pass
+      - POSTGRES_DB=synthesis_db
+    ports: ["5432:5432"]
+    volumes: ["pg_data:/var/lib/postgresql/data", "./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql"]
+
+  minio:
+    image: minio/minio
+    command: server /data --console-address ":9001"
+    ports: ["9000:9000", "9001:9001"]
+    environment:
+      - MINIO_ACCESS_KEY=minioadmin
+      - MINIO_SECRET_KEY=minioadmin
+    volumes: ["minio_data:/data"]
+
+  web-ui:
+    build: ./frontend
+    ports: ["3000:80"]
+    environment:
+      - API_URL=http://api:8000
+    depends_on: [api]
+
+volumes:
+  redis_data:
+  pg_data:
+  minio_data:
