@@ -1,0 +1,1 @@
+# backend/core/plugins/__init__.py
