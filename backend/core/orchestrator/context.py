@@ -52,3 +52,17 @@ class Context:
         ctx.version = data["version"]
         ctx.created_at = datetime.fromisoformat(data["created_at"])
         return ctx
+    
+    def save_version(self, storage: MinIOStorage) -> str:
+        """保存当前版本到 MinIO"""
+        from core.utils.storage import MinIOStorage
+        ref = storage.save_context(self.task_id, self.version, self.to_dict())
+        self.data["lineage"]["versions"][self.version] = ref
+        return ref
+    
+    @classmethod
+    def load_version(cls, storage, ref: str) -> Context:
+        """从 MinIO 恢复版本"""
+        from core.utils.storage import MinIOStorage
+        data = storage.load_context(ref)
+        return cls.from_dict(data)
