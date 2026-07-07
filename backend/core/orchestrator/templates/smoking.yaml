@@ -1,0 +1,14 @@
+# backend/core/orchestrator/templates/smoking.yaml
+name: smoking
+category: smoking
+nodes:
+  - "cvat_parser"
+  - "sam2_segmenter"
+  - "anydoor_insert"
+  - "lama_repair"
+  - "qwen3vl_review"
+  - "label_generator"
+config:
+  skip_inpaint: true
+  review_threshold: 0.75
+  inpaint_prompt: null

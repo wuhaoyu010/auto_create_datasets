@@ -1,0 +1,8 @@
+# backend/core/orchestrator/templates/repair_edge.yaml
+name: repair_edge
+category: repair
+nodes:
+  - "lama_repair"
+config:
+  skip_inpaint: true
+  review_threshold: 0.75

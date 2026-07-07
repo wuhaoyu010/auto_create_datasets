@@ -1,0 +1,12 @@
+# backend/core/orchestrator/templates/smoke.yaml
+name: smoke
+category: smoke
+nodes:
+  - "flux_inpaint"
+  - "lama_repair"
+  - "qwen3vl_review"
+  - "label_generator"
+config:
+  skip_inpaint: false
+  review_threshold: 0.75
+  inpaint_prompt: "Dense black smoke in industrial transformer, realistic"
