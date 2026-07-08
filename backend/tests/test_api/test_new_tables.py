@@ -68,3 +68,33 @@ class TestNewTables:
         cursor.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='syn_dataset_versions'")
         assert cursor.fetchone() is not None
         conn.close()
+
+    def test_syn_subtasks_foreign_key(self, db_path):
+        """验证syn_subtasks的外键约束(background_id)"""
+        store = TaskStoreSQLite(db_path)
+        conn = sqlite3.connect(db_path)
+        cursor = conn.cursor()
+        cursor.execute("PRAGMA foreign_keys = ON")
+        # Try insert with nonexistent background_id - should fail
+        with pytest.raises(Exception):
+            cursor.execute(
+                "INSERT INTO syn_subtasks (task_id, job_id, background_id, defect_ids) VALUES (?, ?, ?, ?)",
+                ("t1", "nonexistent_job", "nonexistent_bg", "[]")
+            )
+            conn.commit()
+        conn.close()
+
+    def test_syn_review_items_foreign_key(self, db_path):
+        """验证syn_review_items的外键约束(task_id)"""
+        store = TaskStoreSQLite(db_path)
+        conn = sqlite3.connect(db_path)
+        cursor = conn.cursor()
+        cursor.execute("PRAGMA foreign_keys = ON")
+        # Try insert with nonexistent task_id - should fail
+        with pytest.raises(Exception):
+            cursor.execute(
+                "INSERT INTO syn_review_items (item_id, job_id, task_id, image_path, annotations) VALUES (?, ?, ?, ?, ?)",
+                ("i1", "j1", "nonexistent_task", "/path/img.jpg", "[]")
+            )
+            conn.commit()
+        conn.close()

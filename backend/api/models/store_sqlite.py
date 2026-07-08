@@ -167,7 +167,8 @@ class TaskStoreSQLite:
                 annotations TEXT,
                 started_at TIMESTAMP,
                 completed_at TIMESTAMP,
-                FOREIGN KEY (job_id) REFERENCES syn_batch_jobs(job_id)
+                FOREIGN KEY (job_id) REFERENCES syn_batch_jobs(job_id),
+                FOREIGN KEY (background_id) REFERENCES syn_background_images(bg_id)
             )
         """)
 
@@ -184,7 +185,8 @@ class TaskStoreSQLite:
                 status TEXT DEFAULT 'pending',
                 manual_reviewer TEXT,
                 manual_comment TEXT,
-                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (task_id) REFERENCES syn_subtasks(task_id)
             )
         """)
 
