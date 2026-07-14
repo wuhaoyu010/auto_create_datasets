@@ -1,0 +1,27 @@
+# backend/core/orchestrator/templates/fire.yaml
+# 火灾异常模板（FLUX重绘+LaMa修补）
+name: fire
+category: fire
+description: 火灾异常场景生成模板，用于工业安全生产危险检测
+nodes:
+  - "cvat_parser"
+  - "flux_inpaint"
+  - "lama_repair"
+  - "qwen3vl_review"
+  - "label_generator"
+config:
+  # 配置参数
+  skip_inpaint: false  # 使用FLUX重绘
+  review_threshold: 0.75  # 审核阈值
+
+  # FLUX重绘配置
+  inpaint_prompt: "Realistic fire flames in industrial environment, smoke, orange and red flames, safety hazard"  # 重绘提示
+
+  # LaMa修补配置
+  repair_strength: 0.8  # 修补强度
+
+  # 标注配置
+  label_classes:
+    - id: 4
+      name: "fire"
+      description: "火灾危险场景"

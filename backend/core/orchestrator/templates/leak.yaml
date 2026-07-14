@@ -1,0 +1,27 @@
+# backend/core/orchestrator/templates/leak.yaml
+# 跑冒滴漏异常模板（FLUX重绘+LaMa修补）
+name: leak
+category: leak
+description: 跑冒滴漏异常场景生成模板，用于工业安全生产泄漏检测
+nodes:
+  - "cvat_parser"
+  - "flux_inpaint"
+  - "lama_repair"
+  - "qwen3vl_review"
+  - "label_generator"
+config:
+  # 配置参数
+  skip_inpaint: false  # 使用FLUX重绘
+  review_threshold: 0.75  # 审核阈值
+
+  # FLUX重绘配置
+  inpaint_prompt: "Industrial pipe leak, dripping liquid, oil leak, chemical leak, safety hazard in factory"  # 重绘提示
+
+  # LaMa修补配置
+  repair_strength: 0.8  # 修补强度
+
+  # 标注配置
+  label_classes:
+    - id: 5
+      name: "leak"
+      description: "跑冒滴漏危险场景"

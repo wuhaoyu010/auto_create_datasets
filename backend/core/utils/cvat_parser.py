@@ -47,6 +47,39 @@ class CVATImage:
         return len(self.annotations) > 0
 
 
+def _annotation_key(annotation: CVATAnnotation) -> tuple:
+    """生成标注去重 key（标签 + 类型 + 坐标，保留 2 位小数避免浮点抖动）。"""
+    if annotation.annotation_type == 'box':
+        return (
+            annotation.label,
+            annotation.annotation_type,
+            round(annotation.xtl, 2),
+            round(annotation.ytl, 2),
+            round(annotation.xbr, 2),
+            round(annotation.ybr, 2),
+        )
+    elif annotation.annotation_type == 'polygon' and annotation.points:
+        return (
+            annotation.label,
+            annotation.annotation_type,
+            tuple((round(x, 2), round(y, 2)) for x, y in annotation.points),
+        )
+    return (annotation.label, annotation.annotation_type)
+
+
+def _deduplicate_annotations(annotations: List[CVATAnnotation]) -> List[CVATAnnotation]:
+    """去除标签和坐标完全重复的标注（保留第一个）。"""
+    seen: set[tuple] = set()
+    result: List[CVATAnnotation] = []
+    for annotation in annotations:
+        key = _annotation_key(annotation)
+        if key in seen:
+            continue
+        seen.add(key)
+        result.append(annotation)
+    return result
+
+
 def parse_cvat_annotations(xml_content: str) -> Dict[int, CVATImage]:
     """
     解析 CVAT annotations.xml 内容
@@ -117,6 +150,9 @@ def parse_cvat_annotations(xml_content: str) -> Dict[int, CVATImage]:
                 attr_value = attr_elem.text or ''
                 annotation.attributes[attr_name] = attr_value
             annotations.append(annotation)
+
+        # 单图内去重：标签 + 坐标完全相同
+        annotations = _deduplicate_annotations(annotations)
 
         images[image_id] = CVATImage(
             image_id=image_id,

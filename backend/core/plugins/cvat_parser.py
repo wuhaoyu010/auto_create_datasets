@@ -15,7 +15,8 @@ from core.backends.base import ModelBackend
 from core.utils.cvat_parser import (
     extract_cvat_zip,
     categorize_cvat_images,
-    get_annotation_bbox
+    get_annotation_bbox,
+    parse_cvat_annotations
 )
 
 
@@ -68,7 +69,7 @@ class CVATParserPlugin(PluginBase):
 
     def execute(self, context: Context, backend: ModelBackend) -> PluginResult:
         """
-        解析 CVAT zip 包
+        解析 CVAT zip 包或已解压的目录
 
         Args:
             context: 任务上下文
@@ -78,16 +79,28 @@ class CVATParserPlugin(PluginBase):
             PluginResult: 解析结果
         """
         try:
-            # 获取 CVAT zip 路径
+            # 获取 CVAT zip 路径或已解压的目录路径
             cvat_zip_ref = context.data["input"]["cvat_zip_ref"]
 
-            # 如果是 MinIO 引用，需要下载（这里简化处理，假设是本地路径）
-            # TODO: 支持 MinIO 引用下载
-            if cvat_zip_ref.startswith("minio://"):
-                raise NotImplementedError("MinIO storage not yet supported")
+            # 支持已解压的目录（如果路径是目录，直接使用）
+            if os.path.isdir(cvat_zip_ref):
+                # 直接使用已解压的目录
+                temp_dir = cvat_zip_ref
+                
+                # 读取annotations.xml文件内容
+                annotations_xml_path = os.path.join(temp_dir, "annotations.xml")
+                with open(annotations_xml_path, 'r', encoding='utf-8') as f:
+                    xml_content = f.read()
+                
+                images = parse_cvat_annotations(xml_content)
+            else:
+                # 如果是 MinIO 引用，需要下载（这里简化处理，假设是本地路径）
+                # TODO: 支持 MinIO 引用下载
+                if cvat_zip_ref.startswith("minio://"):
+                    raise NotImplementedError("MinIO storage not yet supported")
 
-            # 解压并解析 CVAT zip 包
-            temp_dir, images = extract_cvat_zip(cvat_zip_ref)
+                # 解压并解析 CVAT zip 包
+                temp_dir, images = extract_cvat_zip(cvat_zip_ref)
 
             try:
                 # 分类图片

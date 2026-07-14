@@ -187,6 +187,46 @@ class TestCVATParserUtils:
         assert xbr == 200.0  # max x
         assert ybr == 250.0  # max y
 
+    def test_parse_cvat_annotations_deduplicates_same_box(self):
+        """同一图片中标签和坐标完全相同的 box 只保留一个"""
+        xml_content = '''<?xml version="1.0" encoding="utf-8"?>
+<annotations>
+  <image id="0" name="test.jpg" width="1920" height="1080">
+    <box label="smoking" xtl="100.0" ytl="200.0" xbr="300.0" ybr="400.0"/>
+    <box label="smoking" xtl="100.0" ytl="200.0" xbr="300.0" ybr="400.0"/>
+    <box label="smoking" xtl="100.0" ytl="200.0" xbr="300.0" ybr="400.0"/>
+  </image>
+</annotations>'''
+
+        images = parse_cvat_annotations(xml_content)
+        assert len(images[0].annotations) == 1
+
+    def test_parse_cvat_annotations_does_not_deduplicate_different_labels(self):
+        """坐标相同但标签不同的 box 不去重"""
+        xml_content = '''<?xml version="1.0" encoding="utf-8"?>
+<annotations>
+  <image id="0" name="test.jpg" width="1920" height="1080">
+    <box label="gzzc" xtl="2262.0" ytl="36.0" xbr="2329.0" ybr="224.0"/>
+    <box label="person" xtl="2262.0" ytl="36.0" xbr="2329.0" ybr="224.0"/>
+  </image>
+</annotations>'''
+
+        images = parse_cvat_annotations(xml_content)
+        assert len(images[0].annotations) == 2
+
+    def test_parse_cvat_annotations_deduplicates_same_polygon(self):
+        """同一图片中标签和坐标完全相同的 polygon 只保留一个"""
+        xml_content = '''<?xml version="1.0" encoding="utf-8"?>
+<annotations>
+  <image id="0" name="test.jpg" width="1920" height="1080">
+    <polygon label="smoke" points="100,200;150,250;200,200;150,150"/>
+    <polygon label="smoke" points="100,200;150,250;200,200;150,150"/>
+  </image>
+</annotations>'''
+
+        images = parse_cvat_annotations(xml_content)
+        assert len(images[0].annotations) == 1
+
 
 class TestCVATParserPlugin:
     """测试 CVAT 解析插件"""

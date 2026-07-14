@@ -26,7 +26,7 @@ def test_orchestrator_run_task():
     
     orchestrator = Orchestrator(backend, storage)
     orchestrator.register_plugin(MockPlugin())
-    orchestrator.load_template("smoking", "templates/smoking.yaml")
+    orchestrator.load_template("smoking", "core/orchestrator/templates/smoking.yaml")
     
     context = Context("task_001", "smoking")
     result_context = orchestrator.run_task(context, "smoking")

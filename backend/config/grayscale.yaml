@@ -1,0 +1,65 @@
+# backend/config/grayscale.yaml
+# 灰度发布配置（Task 19.2）
+
+grayscale_config:
+  # 全局开关
+  enabled: true
+
+  # 模板灰度配置
+  templates:
+    smoking:
+      # 当前稳定版本
+      stable_version: "v1"
+      # 灰度版本
+      grayscale_version: "v2"
+      # 灰度流量百分比 (0-100)
+      percentage: 10
+      # 灰度开始时间
+      start_time: "2026-07-07T00:00:00Z"
+      # 灰度结束时间（可选）
+      end_time: null
+      # 灰度条件（可选）
+      conditions:
+        - type: "user_id_prefix"  # 用户ID前缀匹配
+          value: "test_"
+        - type: "region"  # 地域匹配
+          value: "cn-beijing"
+
+    fire:
+      stable_version: "v1"
+      grayscale_version: "v2"
+      percentage: 0  # 未开启灰度
+
+  # 灰度策略
+  strategy:
+    # 自动扩流策略
+    auto_expand:
+      enabled: false  # 自动扩流（暂不启用）
+      # 成功率达到阈值后自动扩流
+      success_rate_threshold: 95.0
+      # 每次扩流增加百分比
+      expand_percentage: 10
+      # 扩流间隔（秒）
+      expand_interval: 3600
+
+    # 自动回滚策略
+    auto rollback:
+      enabled: true
+      # 失败率阈值触发回滚
+      failure_rate_threshold: 15.0
+      # 检测窗口（秒）
+      detection_window: 300
+      # 样本数阈值
+      sample_threshold: 50
+
+  # 灰度统计配置
+  stats:
+    # 统计窗口（秒）
+    window: 3600
+    # 统计维度
+    dimensions:
+      - "template_version"
+      - "template_name"
+      - "success_rate"
+      - "avg_duration"
+      - "error_count"

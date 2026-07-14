@@ -1,0 +1,30 @@
+# backend/core/orchestrator/templates/phone.yaml
+# 玩手机异常模板（AnyDoor插入+LaMa修补）
+name: phone
+category: phone
+description: 玩手机异常场景生成模板，用于工业安全生产违规检测
+nodes:
+  - "cvat_parser"
+  - "sam2_segmenter"
+  - "anydoor_insert"
+  - "lama_repair"
+  - "qwen3vl_review"
+  - "label_generator"
+config:
+  # 配置参数
+  skip_inpaint: true  # 跳过FLUX重绘（使用AnyDoor插入）
+  review_threshold: 0.75  # 审核阈值
+  inpaint_prompt: null  # 不使用FLUX重绘
+
+  # AnyDoor插入配置
+  object_category: "phone"  # 插入对象类别：手机
+  placement_strategy: "hand_holding"  # 插入策略：手持位置
+
+  # LaMa修补配置
+  repair_strength: 0.8  # 修补强度
+
+  # 标注配置
+  label_classes:
+    - id: 2
+      name: "phone"
+      description: "玩手机违规行为"

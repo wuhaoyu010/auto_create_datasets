@@ -35,6 +35,8 @@ class TaskStoreSQLite:
         # 开启WAL模式（Write-Ahead Logging）缓解并发写锁
         cursor.execute("PRAGMA journal_mode=WAL")
         cursor.execute("PRAGMA synchronous=NORMAL")  # 降低同步级别提升性能
+        cursor.execute("PRAGMA busy_timeout=5000")   # 写锁等待5秒
+        cursor.execute("PRAGMA foreign_keys=ON")     # 启用外键约束
 
         # 创建任务表
         cursor.execute("""

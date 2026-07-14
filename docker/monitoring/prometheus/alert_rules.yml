@@ -1,0 +1,43 @@
+# Prometheus告警规则（Task 18.3）
+groups:
+  - name: task_alerts
+    rules:
+      # 任务失败率告警
+      - alert: HighTaskFailureRate
+        expr: rate(task_failures_total[5m]) / rate(task_total[5m]) > 0.10
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "任务失败率超过10%"
+          description: "当前失败率 {{ $value }}%"
+
+      # GPU显存告警
+      - alert: HighGPUMemoryUsage
+        expr: gpu_memory_usage_percentage > 85
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "GPU显存使用超过85%"
+          description: "当前显存使用 {{ $value }}%"
+
+      # 队列积压告警
+      - alert: HighQueueBacklog
+        expr: celery_queue_length > 100
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Celery队列积压超过100个任务"
+          description: "当前队列长度 {{ $value }}"
+
+      # 服务响应时间告警
+      - alert: SlowAPIResponse
+        expr: http_request_duration_seconds_avg > 2.0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "API响应时间超过2秒"
+          description: "平均响应时间 {{ $value }}秒"

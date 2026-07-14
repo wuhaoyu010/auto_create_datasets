@@ -1,0 +1,40 @@
+# Prometheus配置（Task 18.2）
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+          - alertmanager:9093
+
+rule_files:
+  - /etc/prometheus/alert_rules.yml
+
+scrape_configs:
+  # FastAPI应用监控
+  - job_name: 'fastapi'
+    static_configs:
+      - targets: ['fastapi:8080']
+    metrics_path: '/metrics'
+
+  # Celery Worker监控
+  - job_name: 'celery'
+    static_configs:
+      - targets: ['celery-worker:5555']
+
+  # Redis监控
+  - job_name: 'redis'
+    static_configs:
+      - targets: ['redis:6379']
+
+  # PostgreSQL监控
+  - job_name: 'postgres'
+    static_configs:
+      - targets: ['postgres:5432']
+
+  # Prometheus自监控
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']

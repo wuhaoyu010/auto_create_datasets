@@ -1,0 +1,84 @@
+=== 1. API 定义 ===
+import axios from 'axios'
+import type { AxiosInstance, AxiosRequestConfig } from 'axios'
+import type {
+  Template,
+  Asset,
+  AssetCategory,
+  AssetSource,
+  Task,
+  ReviewTask,
+  APIResponse,
+  PaginatedResponse,
+  BatchTaskCreateRequest,
+  BatchTaskCreateResponse,
+  BatchTaskStatusResponse
+} from '@/types'
+
+// 创建axios实例
+const apiClient: AxiosInstance = axios.create({
+  baseURL: '/api/v1',
+  timeout: 30000,
+  headers: {
+    'Content-Type': 'application/json'
+  }
+})
+
+// ----------------------------------------------------------------------
+// 图片预览 URL 辅助函数
+// ----------------------------------------------------------------------
+/**
+ * 将后端返回的文件系统路径转换为可访问的预览 URL。
+
+
+=== 2. listSubtasks 定义 ===
+    listSubtasks: (jobId: string, status?: string) =>
+      apiClient.get(`/synthesis/jobs/${jobId}/tasks`, { params: { status } }),
+    listSubtasksPaginated: (jobId: string, params: { page?: number; page_size?: number; status?: string }) =>
+      apiClient.get(`/synthesis/jobs/${jobId}/tasks`, {
+        params: { ...params, paginated: true }
+      }),
+
+
+=== 3. Vite 配置 ===
+import { defineConfig } from 'vite'
+import vue from '@vitejs/plugin-vue'
+import { resolve } from 'path'
+
+// https://vitejs.dev/config/
+export default defineConfig({
+  plugins: [vue()],
+  resolve: {
+    alias: {
+      '@': resolve(__dirname, 'src')
+    }
+  },
+  server: {
+    port: 3000,
+    proxy: {
+      '/api': {
+        target: 'http://localhost:8080',
+        changeOrigin: true
+      }
+    }
+  }
+})
+
+=== 4. 前端获取的作业列表 ===
+作业数: 10
+  6692e65c3f5040c38a7b4507bfa674c6: completed
+  213bd9e8bbed46b381a5225f0e67b8b9: completed
+  23db83b5f50846c0ad2398b9989942a8: running
+  657e3e7a729642d3ab79934556cf8333: completed
+  f2d9cbbf2e0b470cb14b78c9c20afb5e: completed
+
+
+=== 5. .env 文件 ===
+ls: cannot access '/home/ubuntu/projects/auto_create_datasets/web-ui/.env*': No such file or directory
+NO_ENV
+
+
+=== 6. API 文件列表 ===
+/home/ubuntu/projects/auto_create_datasets/web-ui/src/services/api.ts
+
+

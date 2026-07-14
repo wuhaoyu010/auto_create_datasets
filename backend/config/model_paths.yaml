@@ -1,0 +1,23 @@
+# 模型路径配置文件
+# 用于配置各插件使用的模型文件路径
+
+# SAM2分割模型
+sam2:
+  checkpoint_path: "/home/ubuntu/projects/sam2/checkpoints/sam2.1_hiera_large.pt"
+  model_type: "sam2.1_hiera_large"
+  
+# AnyDoor插入模型
+anydoor:
+  dinov2_path: "/home/ubuntu/projects/AnyDoor/models/dinov2_vitg14_pretrain.pth"
+  checkpoint_path: "/home/ubuntu/projects/AnyDoor/models/epoch=1-step=8687.ckpt"
+  safetensors_path: "/home/ubuntu/projects/AnyDoor/models/epoch=1-step=8687.safetensors"
+  
+# LaMa修补模型
+lama:
+  checkpoint_path: "/home/ubuntu/projects/lama/big-lama/models/best.ckpt"
+  
+# Qwen3-VL审核模型
+qwen_vl:
+  instruct_model_path: "/home/ubuntu/projects/qwen-image/Qwen2.5-VL-7B-Instruct-Q4_K_S.gguf"
+  edit_model_path: "/home/ubuntu/projects/qwen-image/qwen-image-edit-2511-Q4_K_S.gguf"
+  vae_path: "/home/ubuntu/projects/qwen-image/Qwen_Image-VAE.safetensors"
